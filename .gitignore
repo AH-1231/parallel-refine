@@ -1,0 +1,10 @@
+# data (regenerate with src/prep_data.py), checkpoints, logs
+data/
+ckpt/
+logs/
+# per-system translation outputs are large; JSON summaries are kept
+results/*.txt
+results/smoke*
+slurm/local.env
+__pycache__/
+*.pyc

@@ -1,0 +1,4 @@
+torch>=2.1
+sentencepiece>=0.1.99
+sacrebleu>=2.4
+numpy
