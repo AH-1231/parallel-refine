@@ -1,0 +1,1367 @@
+{
+ "tok_bi_K1": {
+  "best_pen": 1.5,
+  "valid": {
+   "0.0": {
+    "bleu": 19.95,
+    "chrf": 44.89,
+    "len_ratio": 0.771
+   },
+   "0.5": {
+    "bleu": 22.23,
+    "chrf": 47.36,
+    "len_ratio": 0.84
+   },
+   "1.0": {
+    "bleu": 23.23,
+    "chrf": 48.81,
+    "len_ratio": 0.894
+   },
+   "1.5": {
+    "bleu": 23.42,
+    "chrf": 49.56,
+    "len_ratio": 0.942
+   },
+   "2.0": {
+    "bleu": 23.09,
+    "chrf": 49.82,
+    "len_ratio": 0.987
+   },
+   "2.5": {
+    "bleu": 21.87,
+    "chrf": 49.82,
+    "len_ratio": 1.032
+   },
+   "3.0": {
+    "bleu": 20.31,
+    "chrf": 49.64,
+    "len_ratio": 1.078
+   },
+   "4.0": {
+    "bleu": 17.85,
+    "chrf": 49.15,
+    "len_ratio": 1.167
+   },
+   "5.0": {
+    "bleu": 16.43,
+    "chrf": 48.75,
+    "len_ratio": 1.238
+   },
+   "6.0": {
+    "bleu": 15.72,
+    "chrf": 48.52,
+    "len_ratio": 1.287
+   }
+  },
+  "test_at_best": {
+   "bleu": 23.1,
+   "chrf": 49.29,
+   "len_ratio": 0.953
+  },
+  "test_pen0": {
+   "bleu": 19.7,
+   "chrf": 44.56,
+   "len_ratio": 0.769
+  }
+ },
+ "tok_bi_K2": {
+  "best_pen": 1.5,
+  "valid": {
+   "0.0": {
+    "bleu": 20.39,
+    "chrf": 45.13,
+    "len_ratio": 0.776
+   },
+   "0.5": {
+    "bleu": 22.46,
+    "chrf": 47.47,
+    "len_ratio": 0.843
+   },
+   "1.0": {
+    "bleu": 23.28,
+    "chrf": 48.83,
+    "len_ratio": 0.897
+   },
+   "1.5": {
+    "bleu": 23.37,
+    "chrf": 49.55,
+    "len_ratio": 0.947
+   },
+   "2.0": {
+    "bleu": 23.06,
+    "chrf": 49.85,
+    "len_ratio": 0.996
+   },
+   "2.5": {
+    "bleu": 21.41,
+    "chrf": 49.8,
+    "len_ratio": 1.045
+   },
+   "3.0": {
+    "bleu": 19.73,
+    "chrf": 49.61,
+    "len_ratio": 1.096
+   },
+   "4.0": {
+    "bleu": 17.19,
+    "chrf": 49.05,
+    "len_ratio": 1.192
+   },
+   "5.0": {
+    "bleu": 15.82,
+    "chrf": 48.6,
+    "len_ratio": 1.265
+   },
+   "6.0": {
+    "bleu": 15.13,
+    "chrf": 48.33,
+    "len_ratio": 1.311
+   }
+  },
+  "test_at_best": {
+   "bleu": 23.13,
+   "chrf": 49.26,
+   "len_ratio": 0.956
+  },
+  "test_pen0": {
+   "bleu": 19.98,
+   "chrf": 44.71,
+   "len_ratio": 0.771
+  }
+ },
+ "tok_bi_K4": {
+  "best_pen": 1.5,
+  "valid": {
+   "0.0": {
+    "bleu": 20.6,
+    "chrf": 45.24,
+    "len_ratio": 0.78
+   },
+   "0.5": {
+    "bleu": 22.66,
+    "chrf": 47.52,
+    "len_ratio": 0.844
+   },
+   "1.0": {
+    "bleu": 23.44,
+    "chrf": 48.89,
+    "len_ratio": 0.898
+   },
+   "1.5": {
+    "bleu": 23.63,
+    "chrf": 49.64,
+    "len_ratio": 0.946
+   },
+   "2.0": {
+    "bleu": 23.23,
+    "chrf": 49.89,
+    "len_ratio": 0.996
+   },
+   "2.5": {
+    "bleu": 21.57,
+    "chrf": 49.86,
+    "len_ratio": 1.046
+   },
+   "3.0": {
+    "bleu": 19.79,
+    "chrf": 49.63,
+    "len_ratio": 1.098
+   },
+   "4.0": {
+    "bleu": 17.13,
+    "chrf": 49.03,
+    "len_ratio": 1.195
+   },
+   "5.0": {
+    "bleu": 15.69,
+    "chrf": 48.59,
+    "len_ratio": 1.269
+   },
+   "6.0": {
+    "bleu": 14.98,
+    "chrf": 48.31,
+    "len_ratio": 1.318
+   }
+  },
+  "test_at_best": {
+   "bleu": 23.21,
+   "chrf": 49.31,
+   "len_ratio": 0.955
+  },
+  "test_pen0": {
+   "bleu": 20.22,
+   "chrf": 44.83,
+   "len_ratio": 0.775
+  }
+ },
+ "tok_bi_K8": {
+  "best_pen": 1.5,
+  "valid": {
+   "0.0": {
+    "bleu": 20.68,
+    "chrf": 45.32,
+    "len_ratio": 0.783
+   },
+   "0.5": {
+    "bleu": 22.72,
+    "chrf": 47.58,
+    "len_ratio": 0.847
+   },
+   "1.0": {
+    "bleu": 23.48,
+    "chrf": 48.92,
+    "len_ratio": 0.9
+   },
+   "1.5": {
+    "bleu": 23.63,
+    "chrf": 49.67,
+    "len_ratio": 0.948
+   },
+   "2.0": {
+    "bleu": 23.2,
+    "chrf": 49.89,
+    "len_ratio": 0.997
+   },
+   "2.5": {
+    "bleu": 21.49,
+    "chrf": 49.85,
+    "len_ratio": 1.047
+   },
+   "3.0": {
+    "bleu": 19.75,
+    "chrf": 49.63,
+    "len_ratio": 1.099
+   },
+   "4.0": {
+    "bleu": 17.04,
+    "chrf": 49.01,
+    "len_ratio": 1.196
+   },
+   "5.0": {
+    "bleu": 15.61,
+    "chrf": 48.57,
+    "len_ratio": 1.269
+   },
+   "6.0": {
+    "bleu": 14.88,
+    "chrf": 48.29,
+    "len_ratio": 1.319
+   }
+  },
+  "test_at_best": {
+   "bleu": 23.23,
+   "chrf": 49.33,
+   "len_ratio": 0.958
+  },
+  "test_pen0": {
+   "bleu": 20.31,
+   "chrf": 44.9,
+   "len_ratio": 0.778
+  }
+ },
+ "tok_bi_K16": {
+  "best_pen": 1.5,
+  "valid": {
+   "0.0": {
+    "bleu": 20.65,
+    "chrf": 45.29,
+    "len_ratio": 0.783
+   },
+   "0.5": {
+    "bleu": 22.66,
+    "chrf": 47.56,
+    "len_ratio": 0.847
+   },
+   "1.0": {
+    "bleu": 23.44,
+    "chrf": 48.9,
+    "len_ratio": 0.9
+   },
+   "1.5": {
+    "bleu": 23.6,
+    "chrf": 49.66,
+    "len_ratio": 0.949
+   },
+   "2.0": {
+    "bleu": 23.14,
+    "chrf": 49.87,
+    "len_ratio": 0.997
+   },
+   "2.5": {
+    "bleu": 21.44,
+    "chrf": 49.83,
+    "len_ratio": 1.048
+   },
+   "3.0": {
+    "bleu": 19.7,
+    "chrf": 49.62,
+    "len_ratio": 1.1
+   },
+   "4.0": {
+    "bleu": 17.0,
+    "chrf": 48.99,
+    "len_ratio": 1.196
+   },
+   "5.0": {
+    "bleu": 15.58,
+    "chrf": 48.55,
+    "len_ratio": 1.27
+   },
+   "6.0": {
+    "bleu": 14.87,
+    "chrf": 48.27,
+    "len_ratio": 1.319
+   }
+  },
+  "test_at_best": {
+   "bleu": 23.24,
+   "chrf": 49.32,
+   "len_ratio": 0.958
+  },
+  "test_pen0": {
+   "bleu": 20.31,
+   "chrf": 44.9,
+   "len_ratio": 0.779
+  }
+ },
+ "tok_bi_noise_K1": {
+  "best_pen": 1.5,
+  "valid": {
+   "0.0": {
+    "bleu": 19.48,
+    "chrf": 44.46,
+    "len_ratio": 0.759
+   },
+   "0.5": {
+    "bleu": 21.81,
+    "chrf": 47.02,
+    "len_ratio": 0.831
+   },
+   "1.0": {
+    "bleu": 22.94,
+    "chrf": 48.6,
+    "len_ratio": 0.893
+   },
+   "1.5": {
+    "bleu": 23.19,
+    "chrf": 49.44,
+    "len_ratio": 0.947
+   },
+   "2.0": {
+    "bleu": 22.77,
+    "chrf": 49.78,
+    "len_ratio": 1.001
+   },
+   "2.5": {
+    "bleu": 20.99,
+    "chrf": 49.79,
+    "len_ratio": 1.056
+   },
+   "3.0": {
+    "bleu": 19.27,
+    "chrf": 49.59,
+    "len_ratio": 1.112
+   },
+   "4.0": {
+    "bleu": 16.86,
+    "chrf": 49.08,
+    "len_ratio": 1.213
+   },
+   "5.0": {
+    "bleu": 15.56,
+    "chrf": 48.7,
+    "len_ratio": 1.29
+   },
+   "6.0": {
+    "bleu": 14.96,
+    "chrf": 48.46,
+    "len_ratio": 1.337
+   }
+  },
+  "test_at_best": {
+   "bleu": 22.96,
+   "chrf": 49.15,
+   "len_ratio": 0.958
+  },
+  "test_pen0": {
+   "bleu": 19.17,
+   "chrf": 44.09,
+   "len_ratio": 0.756
+  }
+ },
+ "tok_bi_noise_K2": {
+  "best_pen": 1.5,
+  "valid": {
+   "0.0": {
+    "bleu": 20.14,
+    "chrf": 44.96,
+    "len_ratio": 0.766
+   },
+   "0.5": {
+    "bleu": 22.21,
+    "chrf": 47.34,
+    "len_ratio": 0.835
+   },
+   "1.0": {
+    "bleu": 23.26,
+    "chrf": 48.85,
+    "len_ratio": 0.894
+   },
+   "1.5": {
+    "bleu": 23.28,
+    "chrf": 49.59,
+    "len_ratio": 0.95
+   },
+   "2.0": {
+    "bleu": 22.72,
+    "chrf": 49.9,
+    "len_ratio": 1.005
+   },
+   "2.5": {
+    "bleu": 20.82,
+    "chrf": 49.92,
+    "len_ratio": 1.063
+   },
+   "3.0": {
+    "bleu": 18.99,
+    "chrf": 49.68,
+    "len_ratio": 1.122
+   },
+   "4.0": {
+    "bleu": 16.48,
+    "chrf": 49.12,
+    "len_ratio": 1.229
+   },
+   "5.0": {
+    "bleu": 15.23,
+    "chrf": 48.72,
+    "len_ratio": 1.306
+   },
+   "6.0": {
+    "bleu": 14.66,
+    "chrf": 48.48,
+    "len_ratio": 1.351
+   }
+  },
+  "test_at_best": {
+   "bleu": 22.94,
+   "chrf": 49.18,
+   "len_ratio": 0.96
+  },
+  "test_pen0": {
+   "bleu": 19.77,
+   "chrf": 44.46,
+   "len_ratio": 0.763
+  }
+ },
+ "tok_bi_noise_K4": {
+  "best_pen": 1.5,
+  "valid": {
+   "0.0": {
+    "bleu": 20.37,
+    "chrf": 45.09,
+    "len_ratio": 0.771
+   },
+   "0.5": {
+    "bleu": 22.36,
+    "chrf": 47.42,
+    "len_ratio": 0.836
+   },
+   "1.0": {
+    "bleu": 23.34,
+    "chrf": 48.88,
+    "len_ratio": 0.892
+   },
+   "1.5": {
+    "bleu": 23.53,
+    "chrf": 49.69,
+    "len_ratio": 0.947
+   },
+   "2.0": {
+    "bleu": 23.08,
+    "chrf": 50.04,
+    "len_ratio": 1.001
+   },
+   "2.5": {
+    "bleu": 21.17,
+    "chrf": 50.05,
+    "len_ratio": 1.057
+   },
+   "3.0": {
+    "bleu": 19.3,
+    "chrf": 49.82,
+    "len_ratio": 1.116
+   },
+   "4.0": {
+    "bleu": 16.68,
+    "chrf": 49.24,
+    "len_ratio": 1.222
+   },
+   "5.0": {
+    "bleu": 15.3,
+    "chrf": 48.79,
+    "len_ratio": 1.302
+   },
+   "6.0": {
+    "bleu": 14.63,
+    "chrf": 48.51,
+    "len_ratio": 1.353
+   }
+  },
+  "test_at_best": {
+   "bleu": 23.22,
+   "chrf": 49.3,
+   "len_ratio": 0.956
+  },
+  "test_pen0": {
+   "bleu": 19.91,
+   "chrf": 44.56,
+   "len_ratio": 0.765
+  }
+ },
+ "tok_bi_noise_K8": {
+  "best_pen": 1.5,
+  "valid": {
+   "0.0": {
+    "bleu": 20.4,
+    "chrf": 45.11,
+    "len_ratio": 0.774
+   },
+   "0.5": {
+    "bleu": 22.41,
+    "chrf": 47.43,
+    "len_ratio": 0.839
+   },
+   "1.0": {
+    "bleu": 23.35,
+    "chrf": 48.88,
+    "len_ratio": 0.895
+   },
+   "1.5": {
+    "bleu": 23.47,
+    "chrf": 49.66,
+    "len_ratio": 0.949
+   },
+   "2.0": {
+    "bleu": 23.04,
+    "chrf": 50.03,
+    "len_ratio": 1.002
+   },
+   "2.5": {
+    "bleu": 21.06,
+    "chrf": 50.01,
+    "len_ratio": 1.06
+   },
+   "3.0": {
+    "bleu": 19.19,
+    "chrf": 49.76,
+    "len_ratio": 1.118
+   },
+   "4.0": {
+    "bleu": 16.57,
+    "chrf": 49.19,
+    "len_ratio": 1.224
+   },
+   "5.0": {
+    "bleu": 15.2,
+    "chrf": 48.75,
+    "len_ratio": 1.302
+   },
+   "6.0": {
+    "bleu": 14.54,
+    "chrf": 48.47,
+    "len_ratio": 1.353
+   }
+  },
+  "test_at_best": {
+   "bleu": 23.16,
+   "chrf": 49.28,
+   "len_ratio": 0.958
+  },
+  "test_pen0": {
+   "bleu": 19.97,
+   "chrf": 44.64,
+   "len_ratio": 0.769
+  }
+ },
+ "tok_bi_noise_K16": {
+  "best_pen": 1.5,
+  "valid": {
+   "0.0": {
+    "bleu": 20.32,
+    "chrf": 45.06,
+    "len_ratio": 0.774
+   },
+   "0.5": {
+    "bleu": 22.35,
+    "chrf": 47.39,
+    "len_ratio": 0.839
+   },
+   "1.0": {
+    "bleu": 23.28,
+    "chrf": 48.85,
+    "len_ratio": 0.895
+   },
+   "1.5": {
+    "bleu": 23.43,
+    "chrf": 49.63,
+    "len_ratio": 0.949
+   },
+   "2.0": {
+    "bleu": 22.96,
+    "chrf": 49.98,
+    "len_ratio": 1.003
+   },
+   "2.5": {
+    "bleu": 20.99,
+    "chrf": 49.97,
+    "len_ratio": 1.06
+   },
+   "3.0": {
+    "bleu": 19.17,
+    "chrf": 49.74,
+    "len_ratio": 1.119
+   },
+   "4.0": {
+    "bleu": 16.54,
+    "chrf": 49.16,
+    "len_ratio": 1.224
+   },
+   "5.0": {
+    "bleu": 15.17,
+    "chrf": 48.71,
+    "len_ratio": 1.302
+   },
+   "6.0": {
+    "bleu": 14.53,
+    "chrf": 48.44,
+    "len_ratio": 1.353
+   }
+  },
+  "test_at_best": {
+   "bleu": 23.12,
+   "chrf": 49.26,
+   "len_ratio": 0.959
+  },
+  "test_pen0": {
+   "bleu": 19.92,
+   "chrf": 44.59,
+   "len_ratio": 0.768
+  }
+ },
+ "tok_causal_K1": {
+  "best_pen": 1.5,
+  "valid": {
+   "0.0": {
+    "bleu": 20.04,
+    "chrf": 44.83,
+    "len_ratio": 0.77
+   },
+   "0.5": {
+    "bleu": 22.39,
+    "chrf": 47.32,
+    "len_ratio": 0.842
+   },
+   "1.0": {
+    "bleu": 23.43,
+    "chrf": 48.8,
+    "len_ratio": 0.9
+   },
+   "1.5": {
+    "bleu": 23.54,
+    "chrf": 49.52,
+    "len_ratio": 0.952
+   },
+   "2.0": {
+    "bleu": 23.0,
+    "chrf": 49.72,
+    "len_ratio": 1.003
+   },
+   "2.5": {
+    "bleu": 20.96,
+    "chrf": 49.56,
+    "len_ratio": 1.058
+   },
+   "3.0": {
+    "bleu": 19.04,
+    "chrf": 49.24,
+    "len_ratio": 1.115
+   },
+   "4.0": {
+    "bleu": 16.44,
+    "chrf": 48.6,
+    "len_ratio": 1.217
+   },
+   "5.0": {
+    "bleu": 15.12,
+    "chrf": 48.21,
+    "len_ratio": 1.289
+   },
+   "6.0": {
+    "bleu": 14.52,
+    "chrf": 48.0,
+    "len_ratio": 1.333
+   }
+  },
+  "test_at_best": {
+   "bleu": 23.18,
+   "chrf": 49.18,
+   "len_ratio": 0.96
+  },
+  "test_pen0": {
+   "bleu": 19.57,
+   "chrf": 44.35,
+   "len_ratio": 0.765
+  }
+ },
+ "tok_causal_K2": {
+  "best_pen": 1.5,
+  "valid": {
+   "0.0": {
+    "bleu": 20.19,
+    "chrf": 44.99,
+    "len_ratio": 0.77
+   },
+   "0.5": {
+    "bleu": 22.38,
+    "chrf": 47.37,
+    "len_ratio": 0.841
+   },
+   "1.0": {
+    "bleu": 23.33,
+    "chrf": 48.83,
+    "len_ratio": 0.903
+   },
+   "1.5": {
+    "bleu": 23.34,
+    "chrf": 49.51,
+    "len_ratio": 0.957
+   },
+   "2.0": {
+    "bleu": 22.6,
+    "chrf": 49.7,
+    "len_ratio": 1.01
+   },
+   "2.5": {
+    "bleu": 20.57,
+    "chrf": 49.56,
+    "len_ratio": 1.068
+   },
+   "3.0": {
+    "bleu": 18.72,
+    "chrf": 49.24,
+    "len_ratio": 1.124
+   },
+   "4.0": {
+    "bleu": 16.07,
+    "chrf": 48.63,
+    "len_ratio": 1.227
+   },
+   "5.0": {
+    "bleu": 14.72,
+    "chrf": 48.18,
+    "len_ratio": 1.302
+   },
+   "6.0": {
+    "bleu": 14.14,
+    "chrf": 47.95,
+    "len_ratio": 1.345
+   }
+  },
+  "test_at_best": {
+   "bleu": 22.96,
+   "chrf": 49.22,
+   "len_ratio": 0.965
+  },
+  "test_pen0": {
+   "bleu": 19.72,
+   "chrf": 44.51,
+   "len_ratio": 0.764
+  }
+ },
+ "tok_causal_K4": {
+  "best_pen": 1.5,
+  "valid": {
+   "0.0": {
+    "bleu": 20.19,
+    "chrf": 44.89,
+    "len_ratio": 0.77
+   },
+   "0.5": {
+    "bleu": 22.37,
+    "chrf": 47.3,
+    "len_ratio": 0.841
+   },
+   "1.0": {
+    "bleu": 23.35,
+    "chrf": 48.77,
+    "len_ratio": 0.902
+   },
+   "1.5": {
+    "bleu": 23.39,
+    "chrf": 49.48,
+    "len_ratio": 0.956
+   },
+   "2.0": {
+    "bleu": 22.62,
+    "chrf": 49.68,
+    "len_ratio": 1.011
+   },
+   "2.5": {
+    "bleu": 20.58,
+    "chrf": 49.56,
+    "len_ratio": 1.068
+   },
+   "3.0": {
+    "bleu": 18.65,
+    "chrf": 49.24,
+    "len_ratio": 1.126
+   },
+   "4.0": {
+    "bleu": 15.93,
+    "chrf": 48.59,
+    "len_ratio": 1.231
+   },
+   "5.0": {
+    "bleu": 14.51,
+    "chrf": 48.11,
+    "len_ratio": 1.306
+   },
+   "6.0": {
+    "bleu": 13.91,
+    "chrf": 47.87,
+    "len_ratio": 1.352
+   }
+  },
+  "test_at_best": {
+   "bleu": 23.0,
+   "chrf": 49.19,
+   "len_ratio": 0.964
+  },
+  "test_pen0": {
+   "bleu": 19.75,
+   "chrf": 44.47,
+   "len_ratio": 0.764
+  }
+ },
+ "tok_causal_K8": {
+  "best_pen": 1.5,
+  "valid": {
+   "0.0": {
+    "bleu": 20.31,
+    "chrf": 44.95,
+    "len_ratio": 0.773
+   },
+   "0.5": {
+    "bleu": 22.45,
+    "chrf": 47.34,
+    "len_ratio": 0.844
+   },
+   "1.0": {
+    "bleu": 23.37,
+    "chrf": 48.78,
+    "len_ratio": 0.903
+   },
+   "1.5": {
+    "bleu": 23.43,
+    "chrf": 49.48,
+    "len_ratio": 0.957
+   },
+   "2.0": {
+    "bleu": 22.63,
+    "chrf": 49.69,
+    "len_ratio": 1.012
+   },
+   "2.5": {
+    "bleu": 20.53,
+    "chrf": 49.54,
+    "len_ratio": 1.069
+   },
+   "3.0": {
+    "bleu": 18.59,
+    "chrf": 49.2,
+    "len_ratio": 1.127
+   },
+   "4.0": {
+    "bleu": 15.83,
+    "chrf": 48.5,
+    "len_ratio": 1.232
+   },
+   "5.0": {
+    "bleu": 14.4,
+    "chrf": 48.03,
+    "len_ratio": 1.309
+   },
+   "6.0": {
+    "bleu": 13.76,
+    "chrf": 47.78,
+    "len_ratio": 1.356
+   }
+  },
+  "test_at_best": {
+   "bleu": 22.99,
+   "chrf": 49.19,
+   "len_ratio": 0.965
+  },
+  "test_pen0": {
+   "bleu": 19.83,
+   "chrf": 44.52,
+   "len_ratio": 0.767
+  }
+ },
+ "tok_causal_K16": {
+  "best_pen": 1.5,
+  "valid": {
+   "0.0": {
+    "bleu": 20.31,
+    "chrf": 44.95,
+    "len_ratio": 0.773
+   },
+   "0.5": {
+    "bleu": 22.45,
+    "chrf": 47.33,
+    "len_ratio": 0.844
+   },
+   "1.0": {
+    "bleu": 23.39,
+    "chrf": 48.77,
+    "len_ratio": 0.903
+   },
+   "1.5": {
+    "bleu": 23.44,
+    "chrf": 49.49,
+    "len_ratio": 0.956
+   },
+   "2.0": {
+    "bleu": 22.63,
+    "chrf": 49.69,
+    "len_ratio": 1.012
+   },
+   "2.5": {
+    "bleu": 20.52,
+    "chrf": 49.54,
+    "len_ratio": 1.069
+   },
+   "3.0": {
+    "bleu": 18.59,
+    "chrf": 49.19,
+    "len_ratio": 1.127
+   },
+   "4.0": {
+    "bleu": 15.82,
+    "chrf": 48.5,
+    "len_ratio": 1.232
+   },
+   "5.0": {
+    "bleu": 14.39,
+    "chrf": 48.03,
+    "len_ratio": 1.309
+   },
+   "6.0": {
+    "bleu": 13.75,
+    "chrf": 47.79,
+    "len_ratio": 1.356
+   }
+  },
+  "test_at_best": {
+   "bleu": 22.99,
+   "chrf": 49.18,
+   "len_ratio": 0.965
+  },
+  "test_pen0": {
+   "bleu": 19.84,
+   "chrf": 44.52,
+   "len_ratio": 0.767
+  }
+ },
+ "tok_nodraft_K1": {
+  "best_pen": 1.5,
+  "valid": {
+   "0.0": {
+    "bleu": 21.27,
+    "chrf": 47.04,
+    "len_ratio": 0.794
+   },
+   "0.5": {
+    "bleu": 22.72,
+    "chrf": 49.07,
+    "len_ratio": 0.858
+   },
+   "1.0": {
+    "bleu": 23.35,
+    "chrf": 50.37,
+    "len_ratio": 0.915
+   },
+   "1.5": {
+    "bleu": 23.44,
+    "chrf": 51.03,
+    "len_ratio": 0.966
+   },
+   "2.0": {
+    "bleu": 22.89,
+    "chrf": 51.35,
+    "len_ratio": 1.012
+   },
+   "2.5": {
+    "bleu": 21.54,
+    "chrf": 51.34,
+    "len_ratio": 1.052
+   },
+   "3.0": {
+    "bleu": 20.35,
+    "chrf": 51.2,
+    "len_ratio": 1.087
+   },
+   "4.0": {
+    "bleu": 18.46,
+    "chrf": 50.78,
+    "len_ratio": 1.146
+   },
+   "5.0": {
+    "bleu": 17.25,
+    "chrf": 50.45,
+    "len_ratio": 1.191
+   },
+   "6.0": {
+    "bleu": 16.5,
+    "chrf": 50.24,
+    "len_ratio": 1.231
+   }
+  },
+  "test_at_best": {
+   "bleu": 22.96,
+   "chrf": 50.73,
+   "len_ratio": 0.974
+  },
+  "test_pen0": {
+   "bleu": 20.8,
+   "chrf": 46.55,
+   "len_ratio": 0.79
+  }
+ },
+ "tok_nodraft_K2": {
+  "best_pen": 1.5,
+  "valid": {
+   "0.0": {
+    "bleu": 22.45,
+    "chrf": 48.02,
+    "len_ratio": 0.802
+   },
+   "0.5": {
+    "bleu": 23.96,
+    "chrf": 50.05,
+    "len_ratio": 0.866
+   },
+   "1.0": {
+    "bleu": 24.67,
+    "chrf": 51.33,
+    "len_ratio": 0.922
+   },
+   "1.5": {
+    "bleu": 24.72,
+    "chrf": 51.97,
+    "len_ratio": 0.972
+   },
+   "2.0": {
+    "bleu": 23.83,
+    "chrf": 52.22,
+    "len_ratio": 1.019
+   },
+   "2.5": {
+    "bleu": 22.32,
+    "chrf": 52.2,
+    "len_ratio": 1.061
+   },
+   "3.0": {
+    "bleu": 20.88,
+    "chrf": 51.98,
+    "len_ratio": 1.1
+   },
+   "4.0": {
+    "bleu": 18.67,
+    "chrf": 51.43,
+    "len_ratio": 1.167
+   },
+   "5.0": {
+    "bleu": 17.3,
+    "chrf": 51.0,
+    "len_ratio": 1.222
+   },
+   "6.0": {
+    "bleu": 16.46,
+    "chrf": 50.74,
+    "len_ratio": 1.268
+   }
+  },
+  "test_at_best": {
+   "bleu": 24.03,
+   "chrf": 51.58,
+   "len_ratio": 0.981
+  },
+  "test_pen0": {
+   "bleu": 21.93,
+   "chrf": 47.44,
+   "len_ratio": 0.799
+  }
+ },
+ "tok_nodraft_K4": {
+  "best_pen": 1.0,
+  "valid": {
+   "0.0": {
+    "bleu": 23.06,
+    "chrf": 48.53,
+    "len_ratio": 0.815
+   },
+   "0.5": {
+    "bleu": 24.62,
+    "chrf": 50.51,
+    "len_ratio": 0.875
+   },
+   "1.0": {
+    "bleu": 25.29,
+    "chrf": 51.74,
+    "len_ratio": 0.928
+   },
+   "1.5": {
+    "bleu": 25.24,
+    "chrf": 52.37,
+    "len_ratio": 0.976
+   },
+   "2.0": {
+    "bleu": 24.28,
+    "chrf": 52.6,
+    "len_ratio": 1.022
+   },
+   "2.5": {
+    "bleu": 22.68,
+    "chrf": 52.55,
+    "len_ratio": 1.064
+   },
+   "3.0": {
+    "bleu": 21.23,
+    "chrf": 52.35,
+    "len_ratio": 1.103
+   },
+   "4.0": {
+    "bleu": 18.81,
+    "chrf": 51.73,
+    "len_ratio": 1.174
+   },
+   "5.0": {
+    "bleu": 17.28,
+    "chrf": 51.22,
+    "len_ratio": 1.232
+   },
+   "6.0": {
+    "bleu": 16.38,
+    "chrf": 50.91,
+    "len_ratio": 1.283
+   }
+  },
+  "test_at_best": {
+   "bleu": 24.85,
+   "chrf": 51.37,
+   "len_ratio": 0.933
+  },
+  "test_pen0": {
+   "bleu": 22.59,
+   "chrf": 47.92,
+   "len_ratio": 0.811
+  }
+ },
+ "tok_nodraft_K8": {
+  "best_pen": 1.0,
+  "valid": {
+   "0.0": {
+    "bleu": 23.46,
+    "chrf": 48.83,
+    "len_ratio": 0.826
+   },
+   "0.5": {
+    "bleu": 24.83,
+    "chrf": 50.61,
+    "len_ratio": 0.883
+   },
+   "1.0": {
+    "bleu": 25.41,
+    "chrf": 51.78,
+    "len_ratio": 0.933
+   },
+   "1.5": {
+    "bleu": 25.31,
+    "chrf": 52.43,
+    "len_ratio": 0.98
+   },
+   "2.0": {
+    "bleu": 24.21,
+    "chrf": 52.61,
+    "len_ratio": 1.024
+   },
+   "2.5": {
+    "bleu": 22.59,
+    "chrf": 52.56,
+    "len_ratio": 1.067
+   },
+   "3.0": {
+    "bleu": 21.09,
+    "chrf": 52.35,
+    "len_ratio": 1.107
+   },
+   "4.0": {
+    "bleu": 18.54,
+    "chrf": 51.66,
+    "len_ratio": 1.18
+   },
+   "5.0": {
+    "bleu": 16.97,
+    "chrf": 51.13,
+    "len_ratio": 1.239
+   },
+   "6.0": {
+    "bleu": 16.03,
+    "chrf": 50.79,
+    "len_ratio": 1.291
+   }
+  },
+  "test_at_best": {
+   "bleu": 24.92,
+   "chrf": 51.38,
+   "len_ratio": 0.938
+  },
+  "test_pen0": {
+   "bleu": 22.9,
+   "chrf": 48.13,
+   "len_ratio": 0.822
+  }
+ },
+ "tok_nodraft_K16": {
+  "best_pen": 1.0,
+  "valid": {
+   "0.0": {
+    "bleu": 23.56,
+    "chrf": 48.94,
+    "len_ratio": 0.832
+   },
+   "0.5": {
+    "bleu": 24.94,
+    "chrf": 50.7,
+    "len_ratio": 0.887
+   },
+   "1.0": {
+    "bleu": 25.44,
+    "chrf": 51.8,
+    "len_ratio": 0.936
+   },
+   "1.5": {
+    "bleu": 25.36,
+    "chrf": 52.44,
+    "len_ratio": 0.981
+   },
+   "2.0": {
+    "bleu": 24.18,
+    "chrf": 52.6,
+    "len_ratio": 1.025
+   },
+   "2.5": {
+    "bleu": 22.58,
+    "chrf": 52.55,
+    "len_ratio": 1.067
+   },
+   "3.0": {
+    "bleu": 21.06,
+    "chrf": 52.35,
+    "len_ratio": 1.108
+   },
+   "4.0": {
+    "bleu": 18.47,
+    "chrf": 51.67,
+    "len_ratio": 1.182
+   },
+   "5.0": {
+    "bleu": 16.9,
+    "chrf": 51.12,
+    "len_ratio": 1.242
+   },
+   "6.0": {
+    "bleu": 15.95,
+    "chrf": 50.78,
+    "len_ratio": 1.294
+   }
+  },
+  "test_at_best": {
+   "bleu": 24.82,
+   "chrf": 51.32,
+   "len_ratio": 0.942
+  },
+  "test_pen0": {
+   "bleu": 22.99,
+   "chrf": 48.24,
+   "len_ratio": 0.828
+  }
+ },
+ "tok_unshared8_K1": {
+  "best_pen": 1.5,
+  "valid": {
+   "0.0": {
+    "bleu": 20.74,
+    "chrf": 45.73,
+    "len_ratio": 0.786
+   },
+   "0.5": {
+    "bleu": 22.84,
+    "chrf": 47.99,
+    "len_ratio": 0.854
+   },
+   "1.0": {
+    "bleu": 23.69,
+    "chrf": 49.25,
+    "len_ratio": 0.908
+   },
+   "1.5": {
+    "bleu": 23.7,
+    "chrf": 49.82,
+    "len_ratio": 0.957
+   },
+   "2.0": {
+    "bleu": 23.2,
+    "chrf": 50.0,
+    "len_ratio": 1.005
+   },
+   "2.5": {
+    "bleu": 21.42,
+    "chrf": 49.85,
+    "len_ratio": 1.055
+   },
+   "3.0": {
+    "bleu": 19.68,
+    "chrf": 49.56,
+    "len_ratio": 1.107
+   },
+   "4.0": {
+    "bleu": 17.29,
+    "chrf": 48.96,
+    "len_ratio": 1.191
+   },
+   "5.0": {
+    "bleu": 16.14,
+    "chrf": 48.61,
+    "len_ratio": 1.245
+   },
+   "6.0": {
+    "bleu": 15.55,
+    "chrf": 48.42,
+    "len_ratio": 1.286
+   }
+  },
+  "test_at_best": {
+   "bleu": 23.34,
+   "chrf": 49.51,
+   "len_ratio": 0.967
+  },
+  "test_pen0": {
+   "bleu": 20.12,
+   "chrf": 45.26,
+   "len_ratio": 0.782
+  }
+ }
+}

@@ -103,9 +103,13 @@ def _limits(src, a=1.2, b=10):
     return (src.ne(PAD).sum(1).float() * a + b).long()
 
 
+def _encode(model, src, draft):
+    return model.encode(src) if draft is None else model.encode(src, draft)
+
+
 @torch.no_grad()
-def greedy(model, src):
-    mem, m = model.encode(src)
+def greedy(model, src, draft=None):
+    mem, m = _encode(model, src, draft)
     B = src.size(0)
     lim = _limits(src)
     cache = [{} for _ in model.dec]
@@ -126,8 +130,8 @@ def greedy(model, src):
 
 
 @torch.no_grad()
-def beam_search(model, src, beam=5, lenpen=1.0):
-    mem, m = model.encode(src)
+def beam_search(model, src, beam=5, lenpen=1.0, draft=None):
+    mem, m = _encode(model, src, draft)
     B, dev = src.size(0), src.device
     lim = _limits(src)
     mem, m = mem.repeat_interleave(beam, 0), m.repeat_interleave(beam, 0)
@@ -185,24 +189,67 @@ def beam_search(model, src, beam=5, lenpen=1.0):
     return out
 
 
+class Rewriter(Seq2Seq):
+    """AR rewriter baseline (deliberation-style) that reads the draft as tokens, like the token refiner.
+
+    Source and draft are embedded separately (each with its own positions from 0, plus a segment
+    embedding), concatenated, and encoded jointly, so encoder self-attention can align draft to source.
+    The AR decoder cross-attends to the joint memory. Decoded with greedy / beam_search(..., draft=draft).
+    """
+
+    def __init__(self, V, **kw):
+        super().__init__(V, **kw)
+        self.seg = nn.Parameter(torch.zeros(2, self.d))
+
+    def encode(self, src, draft=None):
+        assert draft is not None, "Rewriter needs a draft"
+        m = torch.cat([src.ne(PAD), draft.ne(PAD)], 1)
+        x = torch.cat([self.embed(src) + self.seg[0], self.embed(draft) + self.seg[1]], 1)
+        for b in self.enc:
+            x = b(x, self_mask=m[:, None, None, :])
+        return self.enc_ln(x), m
+
+    def forward(self, src, ys_in, draft=None):
+        mem, m = self.encode(src, draft)
+        return self.logits(self.decode_hidden(ys_in, mem, m))
+
+
+def build_ar(cfg, arch="seq2seq"):
+    return (Rewriter if arch == "rewriter" else Seq2Seq)(**cfg)
+
+
 class Refiner(nn.Module):
     """Continuous latent refinement of a complete draft.
 
-    z0 = proj(drafter final-layer decoder states that emitted each draft token) + pos;
-    blank vector beyond the draft's EOS (canvas slack). Each round:
+    draft_input="tokens" (v3, default for new runs): the refiner is decoupled from any drafter.
+        source: own token embedding + `src_layers` bidirectional encoder layers;
+        z0[j] = emb(draft token j), so canvas slot j holds draft token y_j itself (incl. the draft EOS).
+        forward(src_ids, src_mask, draft_ids_on_canvas, dmask, cmask, K)  -- see token_inputs().
+    draft_input="hidden" (pilot v1/v2, kept as an ablation):
+        source: frozen drafter encoder output -> per-fold projection -> `src_layers` adapter layers;
+        z0[j] = proj_fold(h_j), h_j = drafter final-layer decoder state computed from (BOS, y_<j), i.e. the
+        state that *emitted* y_j (it predicts y_j; it never saw y_j as input).
+        forward(mem, mem_mask, drafter_states, dmask, cmask, K, fold)  -- see drafter_states().
+    In both modes slots beyond the draft's EOS (canvas slack) get a learned blank vector. Each round:
         z <- Blocks(Inject([z ; z0]))     (Blocks shared across rounds, bidirectional self-attn,
                                            cross-attn to the source)
     Only the final round is decoded, position-wise, by a parallel head.
     """
 
     def __init__(self, V, d_draft, d=512, h=4, ff=1024, layers=2, src_layers=2, drop=0.1,
-                 n_folds=2, causal=False, no_draft=False, ctc=False, upsample=1):
+                 n_folds=2, causal=False, no_draft=False, ctc=False, upsample=1, draft_input="hidden"):
         super().__init__()
+        assert draft_input in ("hidden", "tokens")
         self.d, self.causal, self.no_draft = d, causal, no_draft
-        self.ctc, self.r = ctc, upsample
+        self.ctc, self.r, self.draft_input = ctc, upsample, draft_input
         self.copy_emb = nn.Parameter(torch.randn(upsample, d) * 0.02)
-        self.proj = nn.ModuleList([nn.Linear(d_draft, d) for _ in range(n_folds)])
-        self.src_proj = nn.ModuleList([nn.Linear(d_draft, d) for _ in range(n_folds)])
+        if draft_input == "tokens":  # shared by source and draft tokens (joint BPE vocabulary)
+            self.tok_emb = nn.Embedding(V, d)
+            nn.init.normal_(self.tok_emb.weight, 0, d ** -0.5)
+            self.emb_drop = nn.Dropout(drop)
+        else:
+            self.proj = nn.ModuleList([nn.Linear(d_draft, d) for _ in range(n_folds)])
+            self.src_proj = nn.ModuleList([nn.Linear(d_draft, d) for _ in range(n_folds)])
         self.src_blocks = nn.ModuleList([Block(d, h, ff, drop, False) for _ in range(src_layers)])
         self.src_ln = nn.LayerNorm(d)
         self.blank = nn.Parameter(torch.randn(d) * 0.02)
@@ -211,9 +258,16 @@ class Refiner(nn.Module):
         self.ln_out = nn.LayerNorm(d)
         self.out = nn.Linear(d, V)
 
-    def forward(self, mem, mmask, dstate, dmask, cmask, K, fold, return_all=False):
+    def embed_tok(self, ids):
+        return self.tok_emb(ids) * math.sqrt(self.d)
+
+    def forward(self, mem, mmask, dstate, dmask, cmask, K, fold=0, return_all=False):
         mm = mmask[:, None, None, :]
-        src = self.src_proj[fold](mem)
+        tokens = self.draft_input == "tokens"
+        if tokens:  # mem = source token ids
+            src = self.emb_drop(self.embed_tok(mem) + sinusoid(mem.size(1), self.d, mem.device))
+        else:
+            src = self.src_proj[fold](mem)
         for b in self.src_blocks:
             src = b(src, self_mask=mm)
         src = self.src_ln(src)
@@ -221,7 +275,8 @@ class Refiner(nn.Module):
         if self.no_draft:
             z0 = self.blank.expand(B, C, self.d)
         else:
-            z0 = torch.where(dmask[..., None], self.proj[fold](dstate).to(self.blank.dtype), self.blank)
+            d0 = self.embed_tok(dstate) if tokens else self.proj[fold](dstate)
+            z0 = torch.where(dmask[..., None], d0.to(self.blank.dtype), self.blank)
         if self.r > 1:  # each draft slot -> r canvas slots (CTC needs room for insertions)
             z0 = (z0[:, :, None, :] + self.copy_emb[None, None]).reshape(B, C * self.r, self.d)
             cmask = self.canvas_mask(cmask)
@@ -279,6 +334,22 @@ def drafter_states(drafter, src, draft):
     ys_in, dmask, cmask = canvas_from_drafts(draft)
     h = drafter.decode_hidden(ys_in, mem, m)  # state at j emitted draft token j
     return mem, m, h, dmask, cmask
+
+
+def token_inputs(src, draft):
+    """Refiner inputs for draft_input="tokens": (src ids, src mask, draft ids on canvas, dmask, cmask).
+    Canvas slot j holds draft token j (no BOS shift, unlike drafter_states)."""
+    _, dmask, cmask = canvas_from_drafts(draft)
+    C = cmask.size(1)
+    dtok = F.pad(draft, (0, max(0, C - draft.size(1))), value=PAD)[:, :C]
+    return src, src.ne(PAD), dtok, dmask, cmask
+
+
+def refiner_inputs(refiner, drafter, src, draft):
+    """Dispatch on the refiner's input type; `drafter` is only used (and only needed) for "hidden"."""
+    if refiner.draft_input == "tokens":
+        return token_inputs(src, draft)
+    return drafter_states(drafter, src, draft)
 
 
 def refine_decode(logits, cmask):

@@ -1,6 +1,7 @@
 # Research Plan：AR 草稿 + 双向潜空间并行精炼
 
 > 状态：2026-11-14，pilot v1 和 v2 已完成，结果见 [PILOT_RESULTS.md](PILOT_RESULTS.md)。refiner 目前低于草稿 2 BLEU，待 v3 诊断
+> 2026-12-05：v3 把 refiner 的输入从 drafter hidden states 改为草稿 token，rewriter 同步修改，见 [docs/v3_token_input_zh.md](docs/v3_token_input_zh.md)。下面 §3.3 描述的是 v1/v2 的 hidden 版本，现在作为消融保留
 > 相关文件：原始 proposal 见 [docs/proposal.md](docs/proposal.md)；文献与可行性报告见 [docs/literature_review_zh.md](docs/literature_review_zh.md)；代码在 [src/](src/)
 
 ---
@@ -91,7 +92,7 @@ AR 模型的通用训练设置：pre-LN、sinusoidal 位置编码、embedding �
 | `drafter_greedy/beam5` | 弱 drafter 本身 | 下界 |
 | `strong_greedy/beam5` | 6-6 的强 AR | RQ1 |
 | *DESD 12-1 AR*（下一轮加入） | 12 层 encoder、1 层 decoder | RQ1：最强的延迟基线 |
-| *Deliberation rewriter*（下一轮加入） | AR decoder 读取同样的投影草稿状态 | 草稿信息的 AR 用法 |
+| `rw_tok`（v3） | AR rewriter：联合 encoder 读取 [源句; 草稿 token]，AR decoder 生成 | 草稿信息的 AR 用法；和 token refiner 读同样的输入 |
 
 ---
 
@@ -172,8 +173,9 @@ AR 模型的通用训练设置：pre-LN、sinusoidal 位置编码、embedding �
 | P0 | COMET-22 评测（所有系统） | 0 |
 | P0 | 主 refiner、causal、strong 各跑 3 个种子 | +6 |
 | P0 | 训练 FLOPs 账本，画质量–FLOPs 和质量–延迟（batch 1/64）的 Pareto 图 | 0 |
-| P1 | Deliberation rewriter（AR decoder 读取同样的投影草稿状态） | 1 |
-| P1 | 中间轮的辅助 loss（progressive loss）和加噪草稿，用来防止照抄 | 1–2 |
+| P1 | Deliberation rewriter（v3：读取草稿 token，`train_ar.py --rewriter`） | 1 |
+| P1 | 中间轮的辅助 loss（progressive loss）；加噪草稿已在 v3 实现（`--noise`） | 1–2 |
+| P1 | token vs hidden 输入（v3 `tok_bi` vs v2 `ctc_bi`）；可选：草稿缓存中加入每个 token 的 drafter log-prob | 0–1 |
 | P1 | 按草稿质量分层的 repair/damage，以及编辑类型分析 | 0 |
 | P1 | 用参数量匹配的 unshared 对照，拆开参数量与迭代次数 | 1 |
 | P2 | Probe：各轮中间状态的线性读出 | 0（只训练小 probe） |
@@ -205,7 +207,7 @@ AR 模型的通用训练设置：pre-LN、sinusoidal 位置编码、embedding �
 | 多轮迭代无效 / hidden state 塌缩 | 验证 NLL 不随 K 变化 | 已有 input injection；再加中间轮 loss、降低学习率、换 sandwich norm |
 | refiner 学成照抄草稿 | copy rate 很高，repair ≈ 0 | 训练时混入加噪草稿，给草稿出错的位置加权 |
 | 左对齐画布难以插入和删除 | 编辑构成里插入/删除占比高；截断率高 | 2 倍画布 + blank 槽位 + CTC |
-| 两个 fold drafter 的表示不一致 | 用 drafter B 的草稿时验证 NLL 明显更差 | 已用 per-fold 投影；必要时在 test 上对两个 drafter 的结果取平均 |
+| 两个 fold drafter 的表示不一致 | 用 drafter B 的草稿时验证 NLL 明显更差 | v3 改读 token，不再依赖 drafter 的表示；hidden 版本用 per-fold 投影 |
 | 弱 drafter 太弱，或强 AR 太强 | 两者差距 > 8 BLEU 或 < 2 BLEU | 调整 drafter 尺寸，并在报告里如实说明 |
 | 延迟测量受共享节点干扰 | 重复测量方差大 | 同一节点上测 3 次取中位数；需要时独占节点 |
 | H200 公共分区排队或被抢占 | 作业 PENDING 很久 | 改投 l40s_public；按 best checkpoint 续跑 |
@@ -214,7 +216,7 @@ AR 模型的通用训练设置：pre-LN、sinusoidal 位置编码、embedding �
 
 ## 9. 已知局限（pilot 版本）
 
-- 只有 1 个种子，还没有 COMET、DESD 基线和 deliberation rewriter。
+- 只有 1 个种子，还没有 COMET 和 DESD 基线；deliberation rewriter 在 v3 中加入。
 - strong AR 没有做 KD，refiner 的训练目标是参考译文，不是 teacher 输出。
 - 测试草稿只用 drafter A 的 greedy 输出；beam 草稿只在 K=1 和 K=4 上评测。
 - FLOPs 由 FlopCounter 统计，causal 和双向的注意力会显示为相同的 FLOPs，需要用解析公式补正。

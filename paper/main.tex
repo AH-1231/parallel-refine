@@ -1,0 +1,324 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{times}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage[round,authoryear]{natbib}
+\usepackage[colorlinks=true,citecolor=blue,linkcolor=blue,urlcolor=blue]{hyperref}
+
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+\newcommand{\sys}[1]{\texttt{#1}}
+
+\title{Stronger Drafter or Parallel Refinement?\\
+A Controlled Study of AR Drafting with Bidirectional Latent Refinement}
+\author{\todo{Author names and affiliations}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This project studies how computation should be divided between autoregressive (AR) drafting and parallel iterative refinement for machine translation. We build a two-stage system in which a small AR model produces a complete draft and a bidirectional, shared-weight refiner updates it for multiple rounds before parallel decoding. Using IWSLT14 German-to-English translation, we compare bidirectional and causal attention, models with and without draft input, shared multi-round and deep single-pass models, and training with real drafts, knowledge distillation, and synthetic errors.
+
+The results show that iterative computation and error correction are both learnable, but do not automatically lead to effective refinement of real AR drafts. With knowledge distillation, a no-draft model gains 1.61 BLEU from one to eight rounds and reaches 26.29 BLEU. Training with corrupted references improves synthetic drafts by 2.8--13.2 BLEU, while mixed training reduces seriously damaged sentences from 21\% to 8\%. However, the best draft-conditioned model reaches 24.79 BLEU, compared with 25.78 for the original draft. Our analysis shows that the model often generates a new translation instead of selectively editing the draft, and that random synthetic errors differ from real AR errors. These findings highlight the need for realistic error generation and explicit copy or edit mechanisms in future draft-refinement systems.
+\end{abstract}
+
+%======================================================================
+\section{Introduction}
+%======================================================================
+
+Autoregressive (AR) translation models generate one token at a time. They usually produce strong translations, but their decoding process is sequential. Non-autoregressive translation (NAT) models generate many tokens in parallel, but their output quality is often lower. Iterative refinement provides a possible middle ground: a model produces an initial output and improves it through several parallel update steps \citep{ghazvininejad2019mask,lee2020iterative}.
+
+In this project, we study how a parallel refiner can work together with an AR drafter. A small AR model first generates a complete translation. A bidirectional refiner then reads the source sentence and the full draft, updates its internal representation for several rounds, and produces the final translation in parallel. Unlike left-to-right decoding, the refiner can use both left and right context when checking each part of the draft. Our main question is whether, under a fixed computation budget, it is more effective to generate translations with a stronger AR model or to use a smaller AR model followed by parallel refinement. We also examine how bidirectional context, draft initialization, and repeated refinement contribute to the performance of the two-stage system.
+
+We evaluate the approach on IWSLT14 German-to-English translation. Our experiments compare bidirectional and causal refiners, models with and without draft input, and shared multi-round refinement with a deep single-pass model. We further compare training on real AR drafts, sequence-level knowledge-distillation targets, and artificially corrupted reference translations. We first test drafter hidden states and explicit draft tokens as inputs. We then study sequence-level knowledge distillation (KD) and train the model on both real AR drafts and artificially corrupted translations. These experiments separate the effects of draft information, bidirectional context, iterative computation, and the training error distribution.
+
+The results show that iterative parallel refinement has useful learning ability, but its behavior depends strongly on the training data. With KD, the no-draft iterative model improves by 1.61 BLEU from one to eight rounds and reaches 26.29 BLEU, significantly exceeding the weak AR drafter. A refiner trained with corrupted reference translations also learns to correct synthetic errors effectively, improving noisy drafts by 2.8 to 13.2 BLEU. Mixed training reduces the percentage of seriously damaged sentences from 21\% to 8\%, showing that the model can learn to preserve more correct content while repairing errors.
+
+At the same time, directly refining real AR drafts remains difficult. The best draft-conditioned system reaches 24.79 BLEU, compared with 25.78 for the original draft. Further analysis shows that models trained only on real drafts often ignore the draft and generate a new translation. Training with artificial noise improves editing behavior, but the learned corrections do not fully transfer to real AR errors. Artificial noise mainly creates random local changes, while AR errors are often fluent and involve more meaningful word or phrase choices. This difference helps explain why the model can repair synthetic errors but has more difficulty improving real translations.
+
+Overall, our experiments show that repeated parallel computation and error correction are both learnable. They also suggest that connecting these two abilities requires training drafts that better match the type and difficulty of errors produced by the AR model. These findings provide a clearer direction for draft-based refinement, including more realistic error generation, stronger copy mechanisms, and training objectives that encourage the model to preserve correct parts of a draft.
+
+Our main contributions are:
+\begin{itemize}
+  \item We provide a controlled study of draft input, bidirectional context, iterative computation, and different refinement training methods.
+  \item We show that multi-round parallel decoding and synthetic error correction can both produce clear improvements under suitable training conditions.
+  \item We identify draft neglect and the mismatch between synthetic and real translation errors as two main challenges for improving real AR drafts.
+\end{itemize}
+
+%======================================================================
+\section{Related Work}
+%======================================================================
+
+\subsection{Iterative Non-autoregressive Translation}
+Early NAT systems improve parallel generation through iterative refinement. Mask-Predict repeatedly masks and regenerates low-confidence tokens \citep{ghazvininejad2019mask}, while \citet{lee2020iterative} update translations in a continuous latent space. These methods show that repeated parallel computation can improve output quality. However, their initial outputs are produced by the NAT model itself rather than by a separate AR drafter. Our work studies whether an AR draft can provide a better starting point for parallel refinement.
+
+\subsection{Draft-Based Refinement}
+Several models use a complete first-pass output to guide a second decoding stage. Deliberation Networks use a second AR decoder that attends to the first-pass hidden states and tokens \citep{xia2017deliberation}. The Levenshtein Transformer refines a sequence through explicit insertion and deletion operations \citep{gu2019levenshtein}. In speech recognition, Align-Refine applies shared-weight iterative refinement to a first-pass hypothesis \citep{chi2021alignrefine}. These methods differ in whether refinement is autoregressive, token-based, or alignment-based. Our model instead performs several shared-weight updates in a continuous representation and decodes the final output in parallel.
+
+\subsection{Knowledge Distillation and Error Correction}
+Sequence-level knowledge distillation is widely used in NAT. It replaces diverse human references with more consistent outputs from an AR teacher, making the target distribution easier for a parallel model to learn \citep{kim2016sequence,zhou2020understanding}. Automatic post-editing research also shows that a model can correct translation errors, but unnecessary changes may damage content that is already correct. A useful refiner must therefore learn both when to make a correction and when to preserve the draft.
+
+Our work brings these directions together in a controlled study of AR drafting and parallel refinement. Previous work has studied iterative NAT, second-pass decoding, and translation error correction separately. We focus on how draft information, bidirectional context, repeated computation, and the training error distribution affect the behavior of a parallel refiner. This setup allows us to study not only whether refinement improves translation quality, but also whether the model uses the draft and whether correction behavior learned from synthetic noise transfers to real AR errors.
+
+%======================================================================
+\section{Methodology}
+\label{sec:method}
+%======================================================================
+
+\subsection{Problem Setup}
+Let $x$ be a source sentence and $y^{*}$ its target translation. A weak AR drafter $D$ produces a complete draft $\hat{y} = (\hat{y}_1, \dots, \hat{y}_L)$ by greedy decoding, where the last token is the end-of-sentence marker. A refiner $R_\theta$ reads $x$ and $\hat{y}$, updates a latent sequence for $K$ rounds, and then emits the final translation $\tilde{y}$ in a single parallel decoding step:
+\begin{equation}
+  \hat{y} = D(x), \qquad \tilde{y} = R_\theta(x, \hat{y}; K).
+\end{equation}
+We compare this two-stage system with a stronger AR model trained on the same data. All refiners share one architecture (Section~\ref{sec:refiner}). They differ in three factors: how the draft is represented, which drafts are used for training, and which sequence is used as the training target (Section~\ref{sec:regimes}).
+
+\subsection{AR Drafter and Strong AR Baseline}
+\label{sec:ar}
+Both AR models are pre-layer-norm Transformer encoder--decoders \citep{vaswani2017attention} with one embedding matrix shared by the encoder input, the decoder input and the output projection. The \emph{drafter} uses $d=256$, 3 encoder and 3 decoder layers, 4 attention heads and a feed-forward size of 1024 (8.1M parameters). The \emph{strong AR} baseline uses $d=512$, 6+6 layers, 4 heads and a feed-forward size of 1024 (36.7M parameters). Both models decode greedily or with beam size 5 and length penalty 1.0, with a maximum output length of $1.2|x|+10$ tokens.
+
+\paragraph{Cross-fitted training drafts.}
+If a drafter translated its own training sentences, its drafts would be much better than its test drafts, and a refiner trained on them would see unrealistically few errors. We therefore split the training set at random into two halves, $A$ and $B$, and train one drafter on each half. Every training sentence in $A$ is drafted by the drafter trained on $B$, and vice versa. Each training draft is thus produced by a model that has not seen that sentence, so its errors resemble those on unseen test data. Validation and test drafts are produced by the fold-$A$ drafter with greedy decoding; this drafter is the ``weak AR draft'' baseline in all tables.
+
+\subsection{Bidirectional Latent Refiner}
+\label{sec:refiner}
+
+\paragraph{Source encoder.}
+The source is embedded with the refiner's own token embeddings plus sinusoidal positions and encoded by 4 bidirectional Transformer layers, giving source states $H_x$. In the hidden-state variant (v2), $H_x$ is instead obtained from the frozen drafter encoder through a learned linear projection and 2 adapter layers.
+
+\paragraph{Canvas initialization.}
+The refiner works on a canvas of $C = L + \max(3, \lceil 0.15L \rceil)$ slots, so the output can be somewhat longer than the draft. Slot $j \le L$ is initialized from the $j$-th draft token:
+\begin{equation}
+  u_j =
+  \begin{cases}
+    \sqrt{d}\, E[\hat{y}_j] & \text{token input (v3, KD, v4)},\\
+    P\, s_j & \text{hidden-state input (v2)},
+  \end{cases}
+\end{equation}
+where $E$ is the refiner's token embedding matrix, which is shared with the source, and $s_j$ is the drafter's final-layer decoder state that emitted $\hat{y}_j$. Slots $j > L$ are set to a learned blank vector $b$. To leave room for insertions under CTC (below), each slot is then repeated $r=2$ times, with learned offsets $c_1, c_2$ added to the two copies, giving $T = 2C$ slots. Adding sinusoidal positions $p_t$ gives the initial state
+\begin{equation}
+  z^{(0)}_{2j+m} = u_j + c_m + p_{2j+m}, \qquad m \in \{0, 1\}.
+\end{equation}
+
+\paragraph{Shared iterative refinement.}
+Each round re-injects the initial canvas and applies the same stack of $N=2$ Transformer blocks:
+\begin{equation}
+  z^{(k)} = F_\theta\!\left( W_{\mathrm{in}} \big[\, z^{(k-1)} ; z^{(0)} \,\big],\; H_x \right), \qquad k = 1, \dots, K.
+\end{equation}
+Each block contains self-attention over the canvas, cross-attention to $H_x$ and a feed-forward layer. Self-attention is bidirectional, so every slot sees both the left and the right part of the draft. The parameters of $F_\theta$ and $W_{\mathrm{in}}$ are shared across rounds, so $K$ changes the amount of computation but not the number of parameters. Re-injecting $z^{(0)}$ in every round keeps the draft information available as the latent state changes. Only the final state is decoded:
+\begin{equation}
+  P_\theta(\cdot \mid x, \hat{y}, t) = \mathrm{softmax}\!\left( W_o\, \mathrm{LN}(z^{(K)}_t) \right), \qquad t = 1, \dots, T.
+\end{equation}
+The refiner uses $d=512$, 4 heads, a feed-forward size of 1024 and dropout 0.2 (25.5M parameters with token input).
+
+\paragraph{CTC output and decoding.}
+Because the target length is not known in advance, we train the $T$ slot distributions with the connectionist temporal classification (CTC) loss \citep{graves2006ctc,libovicky2018end}, using the padding symbol as the blank. CTC marginalizes over all alignments of $y^{*}$ to the $T$ slots, so the model can delete, keep or insert tokens relative to the draft. The loss is summed over a batch and divided by the number of target tokens. At inference, we take the argmax of each slot, merge repeated tokens and remove blanks. CTC models tend to produce too many blanks and therefore too-short outputs. We correct this only at decoding time by subtracting a constant $\beta$ from the blank logit. For each model and each $K$, $\beta \in \{0, 0.5, 1, \dots, 3, 4, 5, 6\}$ is selected by validation BLEU and then fixed for the test set. When a single number is reported for a refiner, $K \in \{1, 2, 4, 8, 16\}$ is chosen the same way, by validation BLEU.
+
+\paragraph{Ablations.}
+Three controls change one property of the refiner at a time:
+\begin{itemize}
+  \item \textbf{Causal}: the canvas self-attention uses a lower-triangular mask, so each slot sees only the draft to its left. This isolates the value of right-side context.
+  \item \textbf{No-draft}: every slot is initialized to the blank vector $b$, so the model sees only the source. The canvas length is still taken from the draft. This separates the value of draft \emph{content} from the value of iterative computation.
+  \item \textbf{Unshared single-pass}: $N=8$ blocks with separate parameters are applied once ($K=1$). This matches the depth of the shared 2-block model at $K=4$ and tests whether weight sharing across rounds matters.
+\end{itemize}
+
+\subsection{Training Regimes}
+\label{sec:regimes}
+
+Table~\ref{tab:variants} lists the refiner variants. During training, the target $y^{*}$ is either the human reference or a sequence-level KD target, and the draft is either a real cross-fitted AR draft or a synthetically corrupted target. At test time, every variant reads the same real greedy drafts from the fold-$A$ drafter and is scored against the human references.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lllll}
+\toprule
+Variant & Draft representation & Training drafts & Training target \\
+\midrule
+v2 & Drafter hidden states & Real cross-fitted drafts & Reference \\
+v3 & Draft tokens & Real cross-fitted drafts & Reference \\
+KD & Draft tokens & Real cross-fitted drafts & Strong-AR beam output \\
+v4 \sys{rn\_full} & Draft tokens & Corrupted references ($r_{\max}=0.3$) & Reference \\
+v4 \sys{rn\_full\_p5} & Draft tokens & Corrupted references ($r_{\max}=0.5$) & Reference \\
+v4 \sys{rn\_mix} & Draft tokens & 50\% corrupted refs.\ + 50\% real drafts & Reference \\
+v4 \sys{rn\_kd\_mix} & Draft tokens & 50\% corrupted KD outputs + 50\% real drafts & Strong-AR beam output \\
+\bottomrule
+\end{tabular}
+\caption{Refiner variants. All variants share the architecture of Section~\ref{sec:refiner}; v2 additionally replaces the source encoder with the frozen drafter encoder. Causal, no-draft and unshared controls are trained for v2 and v3, and a no-draft control for KD.}
+\label{tab:variants}
+\end{table}
+
+\paragraph{Real drafts (v2, v3).}
+The refiner reads the cross-fitted draft of each training sentence and is trained toward the human reference. v2 represents the draft by the drafter's hidden states; v3 represents it by its tokens. This removes any dependence on the drafter's representation space.
+
+\paragraph{Sequence-level KD.}
+Following \citet{kim2016sequence}, the strong AR model decodes every training and validation source with beam size 5. These outputs replace the human references as training targets, while the drafts are still the real cross-fitted drafts. KD targets are less diverse than human references, which is known to make the targets easier for parallel decoders to fit \citep{zhou2020understanding}. To keep the AR comparison fair, we also train a strong AR model on the same KD targets.
+
+\paragraph{Synthetic corruption (v4).}
+Real drafts differ from the reference both through errors and through valid paraphrases, so the edits that the model should make are not well defined. In v4, some training drafts are instead made by corrupting the training target, so that the edits needed to restore it are exactly the injected ones. For each sentence, a corruption rate is sampled as $r \sim \mathcal{U}(0, r_{\max})$. Each token is then corrupted independently with probability $r$: with probability 0.6 it is replaced by a random token, with probability 0.2 it is deleted, and with probability 0.2 a random token is inserted after it. Random tokens are drawn from the unigram distribution of the training targets. Sampling $r$ per sentence gives the model both nearly clean drafts, which it should keep, and heavily corrupted drafts, which it should repair.
+
+\sys{rn\_full} and \sys{rn\_full\_p5} use only corrupted drafts, with $r_{\max} = 0.3$ and $0.5$. \sys{rn\_mix} uses a corrupted reference with probability 0.5 and the real cross-fitted draft otherwise ($r_{\max} = 0.3$). \sys{rn\_kd\_mix} is the same as \sys{rn\_mix}, except that both the corrupted drafts and the targets are strong-AR outputs. On average, $r_{\max}=0.3$ corrupts 15\% of tokens (3.5 of about 23 subword tokens per sentence; draft BLEU 64.6), and $r_{\max}=0.5$ corrupts 25\% (5.8 tokens; draft BLEU 49.7). Both are much cleaner than the real drafts (25.8 BLEU), a mismatch we return to in Section~\ref{sec:results}.
+
+\subsection{Optimization}
+All models use Adam ($\beta_1=0.9$, $\beta_2=0.98$, weight decay $10^{-4}$) with an inverse-square-root schedule, 4{,}000 warm-up steps, gradient clipping at 1.0, batches of about 8{,}192 tokens and bfloat16 mixed precision. AR models use a learning rate of $7\times10^{-4}$, dropout 0.3 (no attention or activation dropout) and label smoothing 0.1. Drafters are trained for 40k steps and the strong AR model for 80k steps. Refiners use a learning rate of $5\times10^{-4}$ and are trained for 30k steps. For each refiner batch, $K$ is sampled uniformly from $\{1, 2, 4, 8\}$, so one model can be run with any of these round counts. Every 2{,}000 steps, we compute the validation loss averaged over $K \in \{1, 2, 4, 8\}$, using the real greedy validation drafts and the variant's own target type, and keep the checkpoint with the lowest value. All results use one training seed.
+
+\subsection{Data and Evaluation}
+\paragraph{Data.}
+We use IWSLT14 German$\rightarrow$English \citep{cettolo2014report} with the common fairseq split: training pairs are filtered to 1--175 words per side with a length ratio of at most 1.5, and every 23rd pair is held out for validation. This gives 159{,}199 training, 7{,}236 validation and 6{,}750 test pairs (TED dev2010, TEDX dev2012 and TED tst2010--2012). We keep the original casing and skip Moses tokenization, so that scores are computed on natural text. A joint SentencePiece BPE model with 10k pieces \citep{kudo2018sentencepiece} is trained on the training data only.
+
+\paragraph{Translation quality.}
+We report cased SacreBLEU \citep{post2018call} and chrF \citep{popovic2015chrf} on detokenized output. Differences between systems are tested with paired bootstrap resampling \citep{koehn2004statistical} over 1{,}000 resamples of the test set; we report 95\% confidence intervals and treat intervals that exclude zero as significant.
+
+\paragraph{Editing behavior.}
+To measure how a refiner treats its draft, we compare each refined sentence with its draft. \emph{Copy rate} is the fraction of outputs whose token sequence equals the draft exactly. \emph{Repair rate} and \emph{damage rate} are the fractions of sentences whose sentence-level chrF rises or falls by more than 5 points relative to the draft. As a transfer test, we also apply refiners to beam-5 outputs of the strong AR model.
+
+\paragraph{Copy-draft sanity check.}
+To verify that the refiner can read and reproduce its draft, we train the v3 configuration with the draft itself as the target, using the same cross-fitted training drafts and the same optimization, and select the checkpoint by validation loss against the draft. On the test drafts we measure BLEU against the draft and the exact copy rate; the blank penalty is selected on validation by BLEU against the draft.
+
+\paragraph{Controlled denoising probe.}
+To measure error correction separately from the difficulty of real drafts, we corrupt the test references at a \emph{fixed} rate $p \in \{0, 0.1, 0.2, 0.3, 0.5\}$, using the same token-level process as in v4 but without per-sentence sampling. Each refiner then repairs these drafts at $K=4$, using its tuned blank penalty. One corrupted set per level is shared by all models. We report the BLEU of the corrupted draft, the BLEU after refinement, and the paired-bootstrap confidence interval of the gain. A refiner that edits drafts well should raise BLEU at every $p > 0$ and stay close to 100 at $p=0$.
+
+\paragraph{Efficiency.}
+We count floating-point operations per sentence with PyTorch's FLOP counter on 64 test sentences; for two-stage systems the count includes drafting. Latency is measured at batch sizes 1 and 64 on the first 512 test sentences in bfloat16, without CUDA graphs or compilation.
+
+%======================================================================
+\section{Results}
+\label{sec:results}
+%======================================================================
+
+All numbers are reported on the IWSLT14 German$\rightarrow$English test set (6,750 sentences) using cased, detokenized SacreBLEU and chrF. Unless noted, refiners are evaluated on \textbf{real} weak-AR greedy drafts. Significance uses 1,000 paired bootstrap resamples; intervals that exclude zero are treated as significant. Each configuration uses a single random seed. The variants are described in Table~\ref{tab:variants}.
+
+\subsection{Main Result: Refining Real AR Drafts Does Not Beat the Draft}
+
+Table~\ref{tab:main} summarizes test quality when systems must improve a real weak-AR draft. The draft itself scores 25.78 BLEU. A stronger AR model reaches 27.63 / 28.98 BLEU (greedy / beam-5). \textbf{No draft-conditioned refiner exceeds the draft it reads.}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lcrrrr}
+\toprule
+System & $K$ & BLEU & chrF & Damaged & $\Delta$BLEU vs.\ draft \\
+\midrule
+Weak AR draft (greedy) & -- & 25.78 & 50.69 & -- & -- \\
+Strong AR (greedy / beam-5) & -- & 27.63 / 28.98 & 52.50 / 53.71 & -- & -- \\
+\midrule
+v2 (hidden states) & 2 & 23.74 & 48.80 & 27\% & $-2.0$ \\
+v3 (token input) & 4 & 23.21 & 49.31 & 21\% & $-2.6$ \\
+KD, draft-conditioned & 1 & 24.04 & 50.15 & 14\% & $-1.7$ \\
+v4 \sys{rn\_mix} & 1 & 24.79 & 49.97 & \textbf{8\%} & $-1.0$ \\
+v4 \sys{rn\_kd\_mix} & 16 & 24.73 & 50.93 & 10\% & $-1.1$ \\
+\midrule
+KD, \textbf{no draft} & 8 & \textbf{26.29} & \textbf{52.71} & 16\% & $\mathbf{+0.51}$ \\
+\bottomrule
+\end{tabular}
+\caption{Test quality on real weak-AR drafts. For each refiner, the number of rounds $K \in \{1,2,4,8,16\}$ is the one with the highest validation BLEU (ties go to the smaller $K$). ``Damaged'' is the fraction of sentences whose sentence-level chrF drops by more than 5 relative to the draft.}
+\label{tab:main}
+\end{table}
+
+Relative to the draft, v2 is significantly worse (about $-2.0$ BLEU). Switching from continuous drafter states (v2) to explicit draft tokens (v3) does not help and slightly increases the gap ($-2.6$). Distilling toward strong-AR outputs while still conditioning on the weak draft (KD, draft-conditioned) remains below the draft ($-1.7$). Mixing noised references into training (v4) narrows the gap to about $-1.0$ BLEU and cuts the damage rate from 21\% (v3) to 8\%, but still fails to surpass the draft.
+
+The only system that significantly beats the weak AR draft is the \textbf{KD no-draft} refiner at $K{=}8$ (+0.51 BLEU, 95\% CI $[+0.20,+0.79]$; +1.7 chrF). That model is best understood as an iterative parallel decoder trained with sequence-level distillation, not as an editor of AR drafts: it does not read draft content (length is still taken from the weak draft), uses substantially more compute than the weak AR alone (about 35 GFLOPs/sentence at $K{=}4$, roughly $12\times$ the drafter), and remains 1.34 BLEU below the original strong AR greedy baseline.
+
+\subsection{The Draft Pathway Works; Selective Editing of Real MT Drafts Does Not}
+
+To check that the refiner can read its draft at all, we train the v3 configuration with the draft itself as the target (copy-draft sanity check). On the test set, this model reproduces the draft with 99.9 BLEU measured against the draft and copies 99.6\% of sentences exactly at every $K \in \{1, 2, 4, 8\}$. By the same measures, v3 trained toward the reference stays far from its input (57.2 BLEU against the draft, 10.7\% exact copies at $K=4$), and so does \sys{rn\_mix} (74.4 BLEU, 25.4\%). The draft pathway therefore carries the full token sequence; the low copy rates of the main models come from what they learn to do with the draft, not from what they can see. Training losses for the main refiners also decrease normally. Thus the failure mode is not a broken draft encoder or an optimization collapse.
+
+Instead, draft-conditioned models behave like weak source-conditioned generators that largely ignore the draft. On real drafts, copy rates stay low (on the order of 7--8\% in early CTC runs), while damage rates are high. Validation negative log-likelihood for draft-reading models is eventually overtaken by no-draft models (best values 3.37 vs.\ 3.09 for v3), indicating that---even during training---conditioning on real weak-AR drafts is not the better solution under reference (or teacher) supervision.
+
+Bidirectional self-attention consistently helps relative to a causal refiner, but only by about $+0.2$ BLEU across v2/v3---statistically significant yet far smaller than the deficit relative to the draft. Quality is largely insensitive to the number of refinement rounds $K$ for draft-conditioned models; gains from iteration appear primarily in the KD no-draft setting ($K{=}1\rightarrow K{=}8$: $+1.61$ BLEU), where the model is free to iteratively refine a source-initialized latent trajectory.
+
+\subsection{Controlled Denoising: The Refiner Can Learn to Repair Synthetic Errors}
+\label{sec:probe}
+
+To test whether parallel latent refinement can learn editing at all, we feed \textbf{noised references} as test drafts and measure whether models recover toward the clean reference (Table~\ref{tab:probe}).
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrr}
+\toprule
+Noise level & Noised draft & v4 \sys{rn\_mix} after refine & v3 after refine \\
+\midrule
+0\% (clean reference) & 100 & 87.9 & 45.4 \\
+10\% & 72.9 & \textbf{75.7 (+2.8)} & 35.7 ($-37$) \\
+30\% & 36.4 & \textbf{49.0 (+12.6)} & 22.1 ($-14$) \\
+50\% & 16.1 & \textbf{29.3 (+13.2)} & 12.9 ($-3$) \\
+\bottomrule
+\end{tabular}
+\caption{BLEU when the test draft is a noised reference (not a real AR hypothesis).}
+\label{tab:probe}
+\end{table}
+
+The v4 mixture model improves every noise bucket, with gains up to $+13.2$ BLEU. In contrast, v3---trained only on real weak-AR drafts toward the reference---\textbf{destroys} even a clean reference draft ($100 \rightarrow 45.4$ BLEU), consistent with learning to regenerate from the source rather than to trust and edit the canvas. Mixture training is therefore effective at teaching repair of \textbf{synthetic} errors and at reducing over-editing on real drafts, but those skills do not transfer enough to push real AR drafts above 25.8 BLEU.
+
+\subsection{Why Real-Draft Refinement Fails}
+
+We attribute the persistent gap to a \textbf{mismatch between training edit distributions and real MT drafts}, not to non-convergence:
+
+\begin{enumerate}
+  \item \textbf{Real drafts are hard, ambiguous supervision.} Aligning a weak-AR draft to the reference requires about 10.5 word-level edits per sentence on average, many of which are fluent paraphrases rather than clear local errors. Under full-sequence CTC/CE toward the reference, discarding the draft and regenerating from the source is often easier than learning which tokens to keep.
+  \item \textbf{Synthetic noise is too weak and the wrong type.} Training noised drafts sit near 50--65 BLEU, whereas real drafts are at 25.8 BLEU (roughly the difficulty of ${\sim}40\%$ uniform corruption). Real MT errors are often fluent mistranslations; our noise is random substitution/deletion/insertion.
+  \item \textbf{Noise-only training does not adapt to real drafts.} A model trained solely on noised references (\sys{rn\_full}) shows rising validation NLL on real drafts over training, i.e., it becomes \emph{worse} at the evaluation distribution we care about. Checkpoints selected on that deteriorating real-draft validation metric are not meaningful and are omitted from the main comparison.
+\end{enumerate}
+
+\subsection{Takeaways}
+
+Under matched IWSLT14 conditions, allocating compute to bidirectional latent refinement of a weak AR draft \textbf{does not} outperform simply keeping the draft, nor does it approach a stronger AR model trained on the same data budget. The system can read drafts and can learn to repair synthetic noise (v4 probe), and distillation plus iterative parallel decoding can beat the weak AR when the draft content is ignored---but \textbf{selective post-editing of realistic AR hypotheses remains unsolved} with the present objective and noise design. Closing the gap likely requires training drafts whose error rate and error type more closely match real MT outputs (e.g., stronger corruption and model-based confusions), rather than further depth or round count alone.
+
+%======================================================================
+\section{Discussion}
+%======================================================================
+
+\subsection{Iterative Generation and Draft Refinement Are Different Abilities}
+Our results show that repeated parallel computation can be useful even when the model does not use draft content. Under KD training, the no-draft model improves by 1.61 BLEU from $K=1$ to $K=8$, and its performance remains stable at $K=16$. This suggests that the shared refinement blocks can use additional rounds to improve an internal representation instead of simply repeating the same computation.
+
+However, better iterative generation does not imply better draft refinement. The no-draft model performs better than the draft-conditioned models, while additional rounds provide little improvement when a real AR draft is used. These results suggest that iteration and draft use should be evaluated separately. A model may benefit from recurrent computation while still ignoring the information provided by the draft.
+
+This also shows why the no-draft control is important. Without it, the improvement across refinement rounds could be interpreted as evidence that the model is gradually correcting an AR draft. The control instead shows that much of the improvement comes from iterative source-conditioned generation.
+
+\subsection{Why the Model Does Not Use Real AR Drafts Effectively}
+One possible explanation for the early results was that drafter hidden states did not clearly represent the draft tokens. We therefore replaced hidden-state inputs with explicit token embeddings. This change made the draft content directly available to the refiner, but it did not improve performance on real drafts. The problem is therefore not only whether the model can recover the token identity.
+
+A more likely issue is the way the model is trained. The translation loss rewards matching the reference, but it does not directly reward preserving correct parts of the draft. Because a source sentence can have several valid translations, the draft and reference may differ even when both express the correct meaning. In this setting, the model may find it easier to generate a new translation from the source than to decide which draft tokens should be kept or changed. This behavior is supported by the low copy rate and by the result that the no-draft model performs as well as or better than the draft-conditioned models.
+
+Effective refinement may therefore require an explicit editing bias. For example, the model could predict whether each draft position should be copied, deleted, or replaced before generating new content. It could also use drafter confidence scores to revise only uncertain positions. These designs would make preservation the default behavior instead of requiring the model to regenerate every token.
+
+\subsection{Synthetic Error Correction Does Not Fully Transfer to Real Drafts}
+The synthetic-noise experiments show that the refiner can learn error correction. The mixed-noise model improves artificially corrupted drafts by 2.8 BLEU at the lowest noise level and by more than 13 BLEU at higher noise levels. It also reduces the percentage of seriously damaged real-draft sentences from 21\% to 8\%. These results show that training on corrupted references teaches the model to preserve more correct content and avoid unnecessary changes.
+
+However, this ability does not fully transfer to real AR drafts. One reason is the difference in error severity. The synthetic drafts used during training have approximately 50--65 BLEU, while the real AR drafts have only 25.78 BLEU. The real drafts therefore require more and larger changes than most synthetic training examples.
+
+The error types are also different. Synthetic noise creates random substitutions, insertions, and deletions. These errors are often local and easy to identify. In contrast, AR translation errors can remain fluent and grammatically correct while using an incorrect word, phrase, or interpretation. Correcting such errors requires semantic comparison between the source and the draft, rather than simple denoising.
+
+This result has a broader implication for post-editing research: good performance on random corruption is not enough to demonstrate that a model can correct the output of another generation system. Synthetic training data should match both the difficulty and the structure of real model errors. Future work could generate replacements from the drafter's top-$k$ predictions, use its confidence distribution to choose error positions, or collect error patterns from cross-fitted drafts.
+
+\subsection{Quality, Computation, and Model Design}
+The KD no-draft model reaches 26.29 BLEU and significantly exceeds the weak AR drafter. This result shows that KD and iterative parallel decoding can form a useful NAT system. However, it does not establish a quality--computation advantage for the full draft-refinement pipeline. The model still uses the AR draft to estimate output length, requires substantially more computation than the weak drafter, and remains below the original strong AR baseline.
+
+Under the current setup, spending additional computation on a stronger AR model is therefore more effective than using a weak drafter followed by refinement. This does not mean that draft refinement cannot be useful. Rather, refinement needs to provide a benefit that justifies the cost of both drafting and revising. Possible benefits include lower latency through better parallel execution, selective correction of difficult positions, or reuse of drafts that already exist for another purpose.
+
+Our bidirectional and causal comparison also gives a more specific result. Bidirectional attention provides a small but consistent improvement, showing that right-side draft context is useful. However, the gain is much smaller than the gap caused by ineffective draft use. Access to both sides of a draft helps only after the model has learned when and how the draft should be edited.
+
+\subsection{Limitations}
+This study has several limitations. Each training configuration was run with one random seed, so the reported bootstrap intervals measure uncertainty over test sentences rather than variation across training runs. The experiments use only IWSLT14 German-to-English translation and may not represent larger datasets or other language pairs. We also report BLEU and chrF but do not include a learned semantic metric such as COMET.
+
+The synthetic corruption process is simple and does not closely represent AR translation errors. In addition, the KD-trained strong AR model performs worse than the original strong AR model, and the reason for this difference has not been fully identified. Comparisons involving this KD baseline should therefore be interpreted carefully. Finally, the latency measurements do not use CUDA graphs or model compilation, so they should not be treated as fully optimized deployment results.
+
+%======================================================================
+\section{Conclusion}
+%======================================================================
+
+This project studied whether computation is better spent on a stronger AR translation model or on a small AR drafter followed by parallel iterative refinement. Our experiments show that shared multi-round computation can improve parallel generation and that a refiner can learn to correct synthetic errors. Mixed-noise training also makes the model more conservative, reducing the percentage of seriously damaged sentences from 21\% to 8\%.
+
+At the same time, these abilities do not yet combine into effective refinement of real AR drafts. The best draft-conditioned model reaches 24.79 BLEU, compared with 25.78 for the original draft, and remains below the stronger AR baseline. The experiments suggest that the main challenge is not simply providing more draft information or running more refinement rounds. The model must learn which parts of a draft are correct, which parts require changes, and when copying is better than generating a new translation.
+
+The main contribution of this work is a controlled analysis of these separate factors. The no-draft control distinguishes iterative generation from true draft use, while the synthetic-noise experiments separate error-correction ability from transfer to realistic model errors. Together, the results show that successful draft refinement requires realistic training errors and an explicit balance between correction and preservation. These findings provide a practical basis for future systems using drafter-based noise, confidence-guided editing, and explicit copy or edit mechanisms.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

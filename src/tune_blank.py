@@ -2,11 +2,11 @@
 import argparse, json, os
 import torch
 import sacrebleu
-from model import Seq2Seq, Refiner, drafter_states, PAD
+from model import Seq2Seq, Refiner, refiner_inputs, PAD
 from data import load_split, pad, token_batches, sp, detok, ROOT
 
 p = argparse.ArgumentParser()
-p.add_argument("--drafter", default="drafterA2")
+p.add_argument("--drafter", default="drafterA2", help="only used by draft_input=hidden refiners")
 p.add_argument("--drafts", default="drafts_v2.pt")
 p.add_argument("--refiners", default="ctc_bi,ctc_causal,ctc_nodraft,ctc_unshared8")
 p.add_argument("--pens", default="0,0.5,1,1.5,2,2.5,3,4,5,6")
@@ -29,7 +29,7 @@ def decode_all(model, K, split):
     outs = {pn: {} for pn in pens}
     with torch.no_grad(), torch.autocast(**amp):
         for b in token_batches(ids, lens, 8192, shuffle=False):
-            mem, m, h, dmask, cmask = drafter_states(drafter, pad([d["src"][i] for i in b]).to(dev),
+            mem, m, h, dmask, cmask = refiner_inputs(model, drafter, pad([d["src"][i] for i in b]).to(dev),
                                                      pad([drafts[i] for i in b]).to(dev))
             lo = model(mem, m, h, dmask, cmask, K, 0).float()
             for pn in pens:

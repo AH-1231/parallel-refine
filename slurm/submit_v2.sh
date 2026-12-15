@@ -10,7 +10,7 @@ jA=$(sbatch --parsable -J dA2 $R train_ar.py --name drafterA2 --fold A $D)
 jB=$(sbatch --parsable -J dB2 $R train_ar.py --name drafterB2 --fold B $D)
 jS=$(sbatch --parsable -J strong2 --time=3:00:00 slurm/run.sbatch train_ar.py --name strong2 --fold all --steps 80000 $AR)
 jD=$(sbatch --parsable -J drafts2 -d afterok:$jA:$jB $R make_drafts.py --drafterA drafterA2 --drafterB drafterB2 --out drafts_v2.pt)
-C="--drafts drafts_v2.pt --drafterA drafterA2 --drafterB drafterB2 --ctc --upsample 2"
+C="--drafts drafts_v2.pt --drafterA drafterA2 --drafterB drafterB2 --ctc --upsample 2 --draft_input hidden"
 dep="afterok:$jD"
 j1=$(sbatch --parsable -J ctc_bi -d $dep $R train_refiner.py --name ctc_bi $C)
 j2=$(sbatch --parsable -J ctc_causal -d $dep $R train_refiner.py --name ctc_causal --causal $C)

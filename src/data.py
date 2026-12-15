@@ -1,4 +1,6 @@
 import os, random
+from collections import Counter
+from itertools import accumulate
 import torch
 import sentencepiece as spm
 from model import PAD, BOS, EOS
@@ -22,6 +24,29 @@ def load_split(name):
     d = {"src": s.encode(src), "tgt": s.encode(tgt), "ref": tgt}
     torch.save(d, cache)
     return d
+
+
+def load_targets(kind, kd_name, tr, va):
+    """Training targets as {sentence id: token ids} for train and valid.
+    kind="ref": the human references. kind="kd": a teacher's beam outputs written by make_kd.py to data/<kd_name>.pt
+    (sequence-level KD). Evaluation always scores against the human references (d["ref"]), never these."""
+    if kind == "ref":
+        return dict(enumerate(tr["tgt"])), dict(enumerate(va["tgt"]))
+    kd = torch.load(os.path.join(DATA, f"{kd_name}.pt"))
+    print(f"KD targets from {kd_name}: teacher {kd['teacher']} beam {kd['beam']}, "
+          f"train {len(kd['train'])} valid {len(kd['valid'])}", flush=True)
+    return kd["train"], kd["valid"]
+
+
+def keep_covered(ids, tgt, smoke, what):
+    """Drop ids whose target is missing, empty or too long; outside smoke runs, refuse to silently lose >0.5%."""
+    kept = [i for i in ids if i in tgt and 0 < len(tgt[i]) <= MAXLEN]
+    lost = len(ids) - len(kept)
+    if lost:
+        print(f"{what}: dropped {lost}/{len(ids)} sentences without a usable target", flush=True)
+    if not smoke and lost > 0.005 * len(ids):
+        raise SystemExit(f"{what}: {lost}/{len(ids)} sentences lack targets; is the KD file complete?")
+    return kept
 
 
 def fold_ids(k):
@@ -68,3 +93,46 @@ def strip(row):
         if t != PAD:
             out.append(t)
     return out
+
+
+class DraftNoiser:
+    """Token-level draft noise against identity collapse: per token, with prob p * mix[i],
+    substitute / delete / insert-after a token drawn from the target unigram distribution.
+    Applied to a `frac` fraction of drafts, so the refiner still sees real (un-noised) drafts."""
+
+    def __init__(self, tgt_seqs, p=0.0, frac=0.5, mix=(0.6, 0.2, 0.2), seed=0):
+        self.p, self.frac = p, frac
+        tot = sum(mix)
+        self.mix = [m / tot for m in mix]
+        cnt = Counter(t for s in tgt_seqs for t in s)
+        self.pop, self.cw = list(cnt), list(accumulate(cnt.values()))
+        self.rng = random.Random(seed)
+
+    def sample(self):
+        return self.rng.choices(self.pop, cum_weights=self.cw)[0]
+
+    def apply(self, toks, p):
+        """Noise every token of `toks` at total edit rate p (no `frac` gate)."""
+        sub, dele = p * self.mix[0], p * (self.mix[0] + self.mix[1])
+        out = []
+        for t in toks:
+            r = self.rng.random()
+            if r < sub:
+                out.append(self.sample())
+            elif r < dele:
+                continue
+            elif r < p:
+                out += [t, self.sample()]
+            else:
+                out.append(t)
+        return out or list(toks)
+
+    def __call__(self, toks):
+        if self.p <= 0 or self.rng.random() >= self.frac:
+            return list(toks)
+        return self.apply(toks, self.p)
+
+    def ref_draft(self, tgt, pmax):
+        """Synthetic draft from a target: per-sentence edit rate ~ U(0, pmax), so some drafts are nearly clean
+        (teaches "keep what is right") and some are heavily corrupted (teaches "fix what is wrong")."""
+        return self.apply(tgt, self.rng.uniform(0, pmax))
